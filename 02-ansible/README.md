@@ -29,3 +29,20 @@ ssh подключение через vagrant также устанавлива�
 ```
 ansible -i ansible/inventory/hosts.yml app_servers -m ansible.builtin.ping
 ```
+
+для того чтобы конфиг ansible подхватывался из wsl передаю ему переменную
+```
+export ANSIBLE_CONFIG="$PWD/ansible.cfg"
+```
+
+### docker
+установка
+```
+ansible-playbook ansible/playbooks/install-docker.yml
+```
+проверка
+```
+docker --version
+docker compose version
+systemctl status docker
+```
