@@ -14,3 +14,18 @@ vagrant box add bento/ubuntu-24.04 --provider virtualbox --architecture amd64 --
 ```
 vagrant up --provider=virtualbox
 ```
+
+проверяю что соединение с машиной устанавливается
+```bash
+ping -c 3 192.168.56.10
+nc -vz -w 3 192.168.56.10 22
+```
+ssh подключение через vagrant также устанавливается корректно, перехожу к следующему этапу
+
+## ansible
+так как у меня ansible уже был установлен и использовался с wsl, перекидываю рабочую копию ключа с `.vagrant` в wsl: `/home/ryusandorosu/.ssh/itk-vagrant`  
+
+сначала создал `hosts.yml` и проверил что ansible подключается к машине
+```
+ansible -i ansible/inventory/hosts.yml app_servers -m ansible.builtin.ping
+```
