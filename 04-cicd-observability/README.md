@@ -110,3 +110,29 @@ curl -s http://localhost:9090/api/v1/rules \
     | [.name, .type, .health, .state]
     | @tsv'
 ```
+
+## настройка графаны
+
+```bash
+kubectl kustomize 04-cicd-observability/monitoring/grafana
+kubectl apply -k 04-cicd-observability/monitoring/grafana
+```
+
+проверка
+```bash
+kubectl get configmap itk-test-webapp-dashboard -n monitoring --show-labels
+```
+
+открываю другой терминал для проверки чтобы прокинуть порт к графане
+```bash
+kubectl port-forward -n monitoring svc/prometheus-grafana 3000:80
+```
+
+получаю пароль
+```bash
+kubectl get secret -n monitoring prometheus-grafana \
+  -o jsonpath='{.data.admin-password}' | base64 -d; echo
+```
+
+открываю http://localhost:3000 в браузере  
+![](Screenshot_3.png)
