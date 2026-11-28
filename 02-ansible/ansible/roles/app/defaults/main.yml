@@ -1,0 +1,15 @@
+---
+app_image: "ryusandorosu/itk-test-webapp:latest"
+app_author: "Bulat S"
+
+app_instances:
+  - name: app1
+    ip: 172.30.0.11
+  - name: app2
+    ip: 172.30.0.12
+  - name: app3
+    ip: 172.30.0.13
+
+app_project_dir: /opt/itk-test
+app_network: test-network
+app_subnet: 172.30.0.0/24

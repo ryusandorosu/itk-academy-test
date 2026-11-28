@@ -1,0 +1,7 @@
+---
+- name: Deploy application instances
+  hosts: app_servers
+  become: true
+
+  roles:
+    - app

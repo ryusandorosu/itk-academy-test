@@ -1,0 +1,33 @@
+services:
+{% for instance in app_instances %}
+  {{ instance.name }}:
+    image: {{ app_image }}
+    container_name: {{ instance.name }}
+    hostname: {{ instance.name }}
+    restart: unless-stopped
+    environment:
+      AUTHOR: {{ app_author | to_json }}
+      APP_HOSTNAME: {{ instance.name }}
+      APP_HOST_IP: {{ instance.ip }}
+    networks:
+      app_network:
+        ipv4_address: {{ instance.ip }}
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health/ready', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+{% endfor %}
+
+networks:
+  app_network:
+    name: {{ app_network }}
+    driver: bridge
+    ipam:
+      config:
+        - subnet: {{ app_subnet }}

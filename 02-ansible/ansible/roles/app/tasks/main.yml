@@ -1,0 +1,26 @@
+---
+- name: Create application directory
+  ansible.builtin.file:
+    path: "{{ app_project_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy Docker Compose configuration
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: "{{ app_project_dir }}/compose.yml"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Pull application image
+  ansible.builtin.command:
+    cmd: docker compose -f compose.yml pull
+    chdir: "{{ app_project_dir }}"
+
+- name: Start application containers
+  ansible.builtin.command:
+    cmd: docker compose -f compose.yml up -d
+    chdir: "{{ app_project_dir }}"
