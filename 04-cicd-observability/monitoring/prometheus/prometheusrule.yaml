@@ -1,0 +1,79 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: itk-test-webapp
+  namespace: monitoring
+  labels:
+    app: itk-test-webapp
+spec:
+  groups:
+    - name: itk-test-webapp.rules
+      rules:
+        - alert: ItkTestWebappTargetDown
+          expr: |
+            up{
+              namespace="itk-test",
+              service="itk-test-webapp"
+            } == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Application pod is unreachable"
+            description: "Prometheus cannot scrape {{ $labels.pod }} for more than 1 minute."
+
+        - alert: ItkTestWebappReplicasMismatch
+          expr: |
+            kube_deployment_status_replicas_ready{
+              namespace="itk-test",
+              deployment="itk-test-webapp"
+            }
+            <
+            kube_deployment_spec_replicas{
+              namespace="itk-test",
+              deployment="itk-test-webapp"
+            }
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Application has fewer ready replicas than desired"
+            description: "Deployment {{ $labels.deployment }} has fewer ready replicas than specified."
+
+        - alert: ItkTestWebappHighHttp5xxRate
+          expr: |
+            (
+              sum(
+                increase(http_requests_total{
+                  namespace="itk-test",
+                  service="itk-test-webapp",
+                  path!~"/health(/.*)?",
+                  status=~"5.."
+                }[5m])
+              )
+              /
+              clamp_min(
+                sum(
+                  increase(http_requests_total{
+                    namespace="itk-test",
+                    service="itk-test-webapp",
+                    path!~"/health(/.*)?"
+                  }[5m])
+                ),
+                1
+              )
+            ) > 0.05
+            and
+            sum(
+              increase(http_requests_total{
+                namespace="itk-test",
+                service="itk-test-webapp",
+                path!~"/health(/.*)?"
+              }[5m])
+            ) >= 10
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High HTTP 5xx error rate"
+            description: "More than 5% of application requests returned HTTP 5xx during the last 5 minutes."

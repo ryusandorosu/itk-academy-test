@@ -3,6 +3,8 @@ kind: Service
 metadata:
   name: itk-test-webapp
   namespace: itk-test
+  labels:
+    app: itk-test-webapp
 spec:
   type: ClusterIP
   selector:

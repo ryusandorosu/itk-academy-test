@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: itk-test-webapp
+  namespace: itk-test
+  labels:
+    app: itk-test-webapp
+spec:
+  namespaceSelector:
+    matchNames:
+      - itk-test
+  selector:
+    matchLabels:
+      app: itk-test-webapp
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s
