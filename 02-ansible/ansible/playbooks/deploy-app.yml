@@ -4,4 +4,6 @@
   become: true
 
   roles:
+    - docker
     - app
+    - nginx

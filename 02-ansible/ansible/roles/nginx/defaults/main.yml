@@ -1,0 +1,7 @@
+---
+nginx_project_dir: "{{ project_dir }}/nginx"
+
+nginx_host_port: "{{ app_port }}"
+nginx_container_port: 80
+
+nginx_network: "{{ docker_network }}"

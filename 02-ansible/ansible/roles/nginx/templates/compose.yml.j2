@@ -1,0 +1,33 @@
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: nginx-lb
+    hostname: nginx-lb
+    restart: unless-stopped
+
+    ports:
+      - "{{ nginx_host_port }}:{{ nginx_container_port }}"
+
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+    networks:
+      - app_network
+
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1/health
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  app_network:
+    name: {{ nginx_network }}
+    external: true

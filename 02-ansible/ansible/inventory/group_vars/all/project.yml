@@ -1,0 +1,11 @@
+project_dir: /opt/itk-test
+docker_network: test-network
+
+app_port: 8080
+app_instances:
+  - name: app1
+    ip: 172.30.0.11
+  - name: app2
+    ip: 172.30.0.12
+  - name: app3
+    ip: 172.30.0.13

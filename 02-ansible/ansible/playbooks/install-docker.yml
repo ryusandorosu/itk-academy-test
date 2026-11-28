@@ -1,8 +1,0 @@
-
----
-- name: Install Docker on application servers
-  hosts: app_servers
-  become: true
-
-  roles:
-    - docker

@@ -1,0 +1,40 @@
+---
+- name: Create Nginx project directory
+  ansible.builtin.file:
+    path: "{{ nginx_project_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy Nginx configuration
+  ansible.builtin.template:
+    src: nginx.conf.j2
+    dest: "{{ nginx_project_dir }}/nginx.conf"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Deploy Nginx Compose configuration
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: "{{ nginx_project_dir }}/compose.yml"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Validate Nginx Compose configuration
+  ansible.builtin.command:
+    cmd: docker compose -f compose.yml config -q
+    chdir: "{{ nginx_project_dir }}"
+  changed_when: false
+
+- name: Pull Nginx image
+  ansible.builtin.command:
+    cmd: docker compose -f compose.yml pull
+    chdir: "{{ nginx_project_dir }}"
+
+- name: Start Nginx load balancer
+  ansible.builtin.command:
+    cmd: docker compose -f compose.yml up -d
+    chdir: "{{ nginx_project_dir }}"
