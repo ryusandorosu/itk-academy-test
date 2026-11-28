@@ -132,3 +132,87 @@ curl -i http://localhost/
 ```
 ожидаемый результат 404
 
+## развёртывание кластера
+
+```bash
+kubectl apply -f manifests/namespace.yaml
+kubectl apply -f manifests/configmap.yaml
+kubectl apply -f manifests/deployment.yaml
+```
+
+проверка
+```bash
+kubectl get namespace itk-test
+kubectl get configmap app-config -n itk-test -o yaml
+```
+
+запуск
+```bash
+kubectl rollout status deployment/itk-test-webapp -n itk-test
+```
+
+проверка
+```bash
+kubectl get pods -n itk-test -o wide
+kubectl get deployment itk-test-webapp -n itk-test
+```
+
+## балансировка
+
+`port: 80` - порт kubernetes service.  
+`targetPort: http` - порт контейнера 8080.  
+selector связывает service с тремя pod deployment.  
+
+применение
+```bash
+kubectl apply -f manifests/service.yaml
+```
+
+проверка
+```bash
+kubectl get svc itk-test-webapp -n itk-test
+kubectl get endpoints itk-test-webapp -n itk-test
+```
+
+дополнительно проверю доступность приложения через service из временного пода:
+```bash
+kubectl run curl-test \
+  -n itk-test \
+  --image=curlimages/curl:latest \
+  --restart=Never \
+  --rm -it \
+  --command -- curl -s http://itk-test-webapp/health
+```
+
+## ingress
+
+`ingressClassName: traefik` передаёт обработку правила контроллеру.  
+host - имя виртуального хоста.  
+`path: /` - все http запросы направляются в service.  
+backend указывает на сервис, а не напрямую на под. распределение между репликами остаётся задачей kubernetes service.  
+
+применение
+```bash
+kubectl apply -f manifests/ingress.yaml
+```
+
+проверка
+```bash
+kubectl get ingress -n itk-test
+kubectl describe ingress itk-test-webapp -n itk-test
+```
+
+проверка доступа через traefik
+```bash
+curl -i http://itk-test.localhost/
+curl -i http://itk-test.localhost/health
+```
+
+проверка через внешний маршрут
+```bash
+for endpoint in /health/live /health/ready; do
+  printf '%-15s ' "$endpoint"
+  curl -s -o /dev/null -w '%{http_code}\n' \
+    "http://itk-test.localhost${endpoint}"
+done
+```
